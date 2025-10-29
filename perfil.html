@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Usuários - Sistema de Impostos</title>
+
+    <link rel="stylesheet" href="/css/perfil.css">
+</head>
+<body>
+<h1>👥 Gestão de Usuários</h1>
+
+<table id="tabelaUsuarios">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>Telefone</th>
+        <th>Bairro</th>
+        <th>Nuit</th>
+        <th>BI</th>
+        <th>Ações</th>
+    </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+<div class="botoes-links">
+    <a href="index" class="link-index">Pagar Imposto</a>
+    <a href="login" class="link-login">❌ Sair</a>
+</div>
+<script>
+    const tabela = document.querySelector("#tabelaUsuarios tbody");
+    let dadosOriginais = {};
+
+    async function carregarUsuarioLogado() {
+        const user = JSON.parse(localStorage.getItem("usuarioLogado"));
+        if (!user) {
+            alert("⚠️ Sessão expirada. Faça login novamente.");
+            window.location.href = "login";
+            return;
+        }
+
+        const resp = await fetch(`/usuarios/${user.id}`);
+        const u = await resp.json();
+
+        dadosOriginais = {
+            nome: u.nome,
+            email: u.email,
+            telefone: u.telefone,
+            bairro: u.bairro,
+            nuit: u.nuit,
+            bi:u.bi
+        };
+
+        tabela.innerHTML = `
+        <tr>
+          <td>${u.id}</td>
+          <td>${u.nome}</td>
+          <td>${u.email}</td>
+          <td>${u.telefone}</td>
+          <td>${u.bairro}</td>
+          <td>${u.nuit}</td>
+          <td>${u.bi}</td>
+          <td>
+            <button class="editar" onclick="editar(${u.id}, this)">✏️ Editar</button>
+          </td>
+        </tr>
+      `;
+    }
+
+    function editar(id, btn) {
+        const linha = btn.closest("tr");
+        const [, nome, email, telefone, bairro, nuit,bi] = linha.children;
+
+        if (nome.contentEditable === "true") {
+            cancelarEdicao(id, btn);
+            return;
+        }
+
+        dadosOriginais = {
+            nome: nome.textContent,
+            email: email.textContent,
+            telefone: telefone.textContent,
+            bairro: bairro.textContent,
+            nuit: nuit.textContent,
+            bi: bi.textContent
+        };
+
+        [nome, email, telefone, bairro,bi].forEach(campo => {
+            campo.contentEditable = true;
+            campo.classList.add("campo-editavel");
+        });
+
+        btn.textContent = "💾 Salvar";
+        btn.className = "salvar";
+        btn.onclick = () => atualizarUsuario(id, btn);
+
+        const btnCancelar = document.createElement("button");
+        btnCancelar.textContent = "❌ Cancelar";
+        btnCancelar.className = "cancelar";
+        btnCancelar.onclick = () => cancelarEdicao(id, btn);
+
+        btn.parentNode.insertBefore(btnCancelar, btn.nextSibling);
+    }
+
+    function cancelarEdicao(id, btn) {
+        const linha = btn.closest("tr");
+        const [, nome, email, telefone, bairro, nuit,bi] = linha.children;
+
+        nome.textContent = dadosOriginais.nome;
+        email.textContent = dadosOriginais.email;
+        telefone.textContent = dadosOriginais.telefone;
+        bairro.textContent = dadosOriginais.bairro;
+        nuit.textContent = dadosOriginais.nuit;
+        bi.textContent = dadosOriginais.bi;
+
+        [nome, email, telefone, bairro,bi].forEach(campo => {
+            campo.contentEditable = false;
+            campo.classList.remove("campo-editavel");
+        });
+
+        btn.textContent = "✏️ Editar";
+        btn.className = "editar";
+        btn.onclick = () => editar(id, btn);
+
+        const btnCancelar = linha.querySelector(".cancelar");
+        if (btnCancelar) btnCancelar.remove();
+    }
+
+    async function atualizarUsuario(id, btn) {
+        const linha = btn.closest("tr");
+        const [, nome, email, telefone, bairro, nuit,bi] = linha.children;
+
+        if (!nome.textContent.trim() || !email.textContent.trim()) {
+            alert("⚠️ Nome e Email são campos obrigatórios!");
+            return;
+        }
+
+        const dadosAtualizados = {
+            nome: nome.textContent.trim(),
+            email: email.textContent.trim(),
+            telefone: telefone.textContent.trim(),
+            bairro: bairro.textContent.trim(),
+            nuit: nuit.textContent.trim(),
+            bi: bi.textContent.trim()
+        };
+
+        try {
+            const resposta = await fetch(`/usuarios/atualizar/${id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dadosAtualizados)
+            });
+
+            const texto = await resposta.text();
+            console.log("Resposta do servidor:", texto);
+
+            if (resposta.ok && texto === "sucesso") {
+                alert("✅ Dados atualizados com sucesso!");
+                cancelarEdicao(id, btn);
+            } else {
+                alert("⚠️ Erro ao atualizar dados: " + texto);
+            }
+        } catch (error) {
+            console.error("Erro:", error);
+            alert("⚠️ Erro de conexão. Tente novamente.");
+        }
+    }
+
+    carregarUsuarioLogado();
+</script>
+</body>
+</html>

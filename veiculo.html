@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registo de Veículo</title>
+    <link rel="stylesheet" a href="/css/user.css">
+</head>
+<body>
+<div class="container">
+    <h1>Registo de Veículo</h1>
+
+    <form id="veiculoForm" action="/veiculo" method="POST">
+        <div class="section-title">Dados do Proprietário</div>
+
+        <div class="form-group">
+            <label for="nomeProprietario" class="required">Nome Completo do Proprietário</label>
+            <input type="text" id="nomeProprietario" name="nomeProprietario" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="tituloProprietario" class="required">Título de Propriedade</label>
+                <input type="text" id="tituloProprietario" name="tituloProprietario" required>
+            </div>
+            <div class="form-group">
+                <label for="livrete" class="required">Número do Livrete</label>
+                <input type="text" id="livrete" name="livrete" required>
+            </div>
+        </div>
+
+        <div class="section-title">Dados do Veículo</div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="marca" class="required">Marca</label>
+                <input type="text" id="marca" name="marca" required>
+            </div>
+            <div class="form-group">
+                <label for="modelo" class="required">Modelo</label>
+                <input type="text" id="modelo" name="modelo" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="matricula" class="required">Matrícula</label>
+                <input type="text" id="matricula" name="matricula" required>
+            </div>
+            <div class="form-group">
+                <label for="ano" class="required">Ano de Fabricação</label>
+                <input type="text" id="ano" name="ano" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cor" class="required">Cor</label>
+                <input type="text" id="cor" name="cor" required>
+            </div>
+            <div class="form-group">
+                <label for="tipo" class="required">Tipo de Veículo</label>
+                <select id="tipo" name="tipo" required>
+                    <option value="">Selecione o tipo</option>
+                    <option value="Ligeiro">Ligeiro</option>
+                    <option value="Pesado">Pesado</option>
+                    <option value="Motociclo">Motociclo</option>
+                    <option value="Autocarro">Autocarro</option>
+                    <option value="Camião">Camião</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section-title">Especificações Técnicas</div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="peso" class="required">Peso (kg)</label>
+                <input type="number" id="peso" name="peso" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="capacidade" class="required">Capacidade (número de lugares)</label>
+                <input type="number" id="capacidade" name="capacidade" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="combustivel" class="required">Tipo de Combustível</label>
+                <select id="combustivel" name="combustivel" required>
+                    <option value="">Selecione o combustível</option>
+                    <option value="Gasolina">Gasolina</option>
+                    <option value="Diesel">Diesel</option>
+                    <option value="Elétrico">Elétrico</option>
+                    <option value="Híbrido">Híbrido</option>
+                    <option value="GPL">GPL</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="transmissao" class="required">Tipo de Transmissão</label>
+                <select id="transmissao" name="transmissao" required>
+                    <option value="">Selecione a transmissão</option>
+                    <option value="Manual">Manual</option>
+                    <option value="Automática">Automática</option>
+                    <option value="Semi-automática">Semi-automática</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section-title">Documentação</div>
+
+        <div class="form-group">
+            <label>Anexar Documentos (opcional)</label>
+            <div class="file-upload">
+                <p>Arraste documentos aqui ou clique para fazer upload</p>
+                <input type="file" id="documentos" name="documentos" multiple>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Registar Veículo</button>
+    </form>
+</div>
+
+<script>
+        document.getElementById('veiculoForm').addEventListener('submit', function(e) {
+        const requiredFields = this.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+        isValid = false;
+        field.style.borderColor = 'red';
+    } else {
+        field.style.borderColor = '#ddd';
+    }
+    });
+
+        if (!isValid) {
+        e.preventDefault();
+        alert('Por favor, preencha todos os campos obrigatórios.');
+    }
+    });
+
+        const inputs = document.querySelectorAll('input, select');
+        inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            if (this.hasAttribute('required') && !this.value.trim()) {
+                this.style.borderColor = 'red';
+            } else {
+                this.style.borderColor = '#ddd';
+            }
+        });
+    });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('sucesso')) {
+        alert('Veículo registado com sucesso!');
+    }
+</script>
+</body>
+</html>

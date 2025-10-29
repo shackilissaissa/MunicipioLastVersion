@@ -1,0 +1,295 @@
+:root {
+    --primary: #006837;
+    --secondary: #F9A825;
+    --accent: #CE1126;
+    --light: #f5f5f5;
+    --dark: #333;
+    --gray: #777;
+    --tax-bg: #e8f5e9;
+    --tax-border: #4caf50;
+    --imposto-bg: #e3f2fd;
+    --imposto-border: #2196f3;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f0f2f5;
+    color: var(--dark);
+    line-height: 1.6;
+}
+
+/* Header */
+header {
+    background: linear-gradient(135deg, var(--primary), #004d26);
+    color: white;
+    padding: 20px 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.MiniMenu {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.Logotipo h1 {
+    font-size: 1.5rem;
+    color: white;
+}
+
+nav {
+    display: flex;
+    gap: 20px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 4px;
+    transition: background 0.3s;
+}
+
+nav a:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+/* Sections */
+section {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.titulo {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.titulo h2 {
+    font-size: 2rem;
+    color: var(--primary);
+    border-bottom: 3px solid var(--secondary);
+    padding-bottom: 10px;
+    display: inline-block;
+}
+
+/* Container principal da descrição */
+.descricaoDosServicos {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Texto introdutório - ocupa largura total */
+.descricaoDosServicos > h2,
+.descricaoDosServicos > p {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.descricaoDosServicos > h2 {
+    color: var(--primary);
+    font-size: 1.5rem;
+    margin-top: 20px;
+    margin-bottom: 15px;
+}
+
+.descricaoDosServicos > p {
+    line-height: 1.6;
+    text-align: justify;
+}
+
+/* Container para os cards em paralelo */
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin: 30px 0;
+}
+
+/* Cards de impostos */
+.IPA, .IPrA, .IAV, .SISA {
+    background: var(--imposto-bg);
+    border-left: 4px solid var(--imposto-border);
+    padding: 25px;
+    border-radius: 0 8px 8px 0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+    height: 100%;
+}
+
+.IPA:hover, .IPrA:hover, .IAV:hover, .SISA:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+.IPA .titulo h2,
+.IPrA .titulo h2,
+.IAV .titulo h2,
+.SISA .titulo h2 {
+    font-size: 1.3rem;
+    color: var(--imposto-border);
+    border-bottom: none;
+    padding-bottom: 0;
+    text-align: left;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.IPA p, .IPrA p, .IAV p, .SISA p {
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+
+.IPA h4, .IPrA h4, .IAV h4, .SISA h4 {
+    color: var(--dark);
+    margin: 8px 0;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+/* Botão no final de cada section */
+.botao-section {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 2px solid #e0e0e0;
+    width: 100%;
+}
+
+.descricaoDosServicos > a[href="/impostos"],
+.descricaoDosServicos > a[href="Taxas"],
+.descricaoDosServicos > a[href="Licencas"] {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    padding: 15px 30px;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    text-align: center;
+    min-width: 200px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.descricaoDosServicos > a[href="/impostos"]:hover,
+.descricaoDosServicos > a[href="Taxas"]:hover,
+.descricaoDosServicos > a[href="Licencas"]:hover {
+    background: #004d26;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+}
+
+/* Para as outras sections */
+.taxas .descricaoDosServicos > div {
+    background: var(--tax-bg);
+    border-left-color: var(--tax-border);
+}
+
+.taxas .descricaoDosServicos > div .titulo h2 {
+    color: var(--tax-border);
+}
+
+.licencas .descricaoDosServicos > div {
+    background: #fff8e1;
+    border-left-color: var(--secondary);
+}
+
+.licencas .descricaoDosServicos > div .titulo h2 {
+    color: var(--secondary);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .MiniMenu {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .Logotipo h1 {
+        font-size: 1.3rem;
+    }
+
+    section {
+        padding: 0 15px;
+        margin: 30px auto;
+    }
+
+    .cards-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .IPA, .IPrA, .IAV, .SISA {
+        padding: 20px;
+    }
+
+    .titulo h2 {
+        font-size: 1.6rem;
+    }
+
+    .descricaoDosServicos > a[href="/impostos"],
+    .descricaoDosServicos > a[href="Taxas"],
+    .descricaoDosServicos > a[href="Licencas"] {
+        padding: 12px 25px;
+        font-size: 1rem;
+        min-width: 180px;
+    }
+}
+
+@media (max-width: 480px) {
+    .titulo h2 {
+        font-size: 1.4rem;
+    }
+
+    .descricaoDosServicos > h2 {
+        font-size: 1.3rem;
+    }
+
+    .cards-container {
+        grid-template-columns: 1fr;
+    }
+
+    .botao-section {
+        margin-top: 30px;
+    }
+}
+
+/* Garantir que os cards fiquem em paralelo */
+.descricaoDosServicos > .IPA,
+.descricaoDosServicos > .IPrA,
+.descricaoDosServicos > .IAV,
+.descricaoDosServicos > .SISA {
+    display: inline-block;
+    width: 100%;
+}
+
+/* Container grid para organizar os cards */
+.descricaoDosServicos {
+    display: block;
+}
+
+.descricaoDosServicos::after {
+    content: "";
+    display: table;
+    clear: both;
+}

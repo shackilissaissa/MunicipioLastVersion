@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagamento de Impostos-Pemba</title>
+    <link rel="stylesheet" href="/css/index.css">
+</head>
+<body>
+<div class="container">
+    <div class="logo">
+        <img src="/imagens/logo.png" alt="">
+        <h1>Conselho Municipal da Cidade de Pemba</h1>
+    </div>
+
+    <h2>Escolha o Imposto/Taxa a Pagar</h2>
+
+    <form id="formPagamento" action="recibo" method="GET" target="_blank">
+
+        <div class="form-section">
+            <h3> Tipo de Imposto</h3>
+
+            <label for="tipoImpostoRecibo">Selecione o Tipo de Imposto *</label>
+            <select id="tipoImpostoRecibo" name="tipoImposto" onchange="mostrarPropriedades()">
+                <option value="">-- Selecione --</option>
+                <option value="IAV">Imposto Autárquico de Veículos (IAV)</option>
+                <option value="IPrA">Imposto Predial Autárquico (IPrA)</option>
+                <option value="IPA">Imposto Pessoal Autárquico (IPA)</option>
+                <option value="SISA">Imposto sobre Transmissões (SISA)</option>
+            </select>
+        </div>
+
+        <div id="areaPropriedades" class="form-section hidden">
+            <h3>Propriedades Associadas</h3>
+            <p style="text-align:center;">Selecione uma propriedade e pague o imposto devido.</p>
+
+            <div class="filtros-container">
+                <button type="button" class="filtro-btn active" onclick="aplicarFiltro('Todos')">Todos</button>
+                <button type="button" class="filtro-btn" onclick="aplicarFiltro('Pago')">✅ Pagos</button>
+                <button type="button" class="filtro-btn" onclick="aplicarFiltro('Pendente')">⏳ Pendentes</button>
+            </div>
+
+            <div id="contadorPropriedades" class="contador-propriedades"></div>
+
+            <div id="listaPropriedades"></div>
+            <div id="mensagem" class="mensagem"></div>
+        </div>
+
+        <div class="botoes-links">
+            <a href="perfil" class="link-recibo">🔍 Ver Dados Pessoais</a>
+            <a href="login" class="link-login">❌ Sair</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    const propriedades = [
+        {
+            id: 1,
+            nome: "Casa Principal - Bairro Central",
+            valor: 1000,
+            imposto: "IPrA",
+            status: "Pago",
+            valorPatrimonial: 25000,
+            areaConstruida: 180,
+            tipoConstrucao: "Alvenaria de Bloco e Cimento",
+            morada: "Bairro Cimento, Rua das Acácias nº 25"
+        },
+        {
+            id: 2,
+            nome: "Loja Comercial - Cidade Baixa",
+            valor: 500000,
+            imposto: "IPrA",
+            status: "Pendente",
+            valorPatrimonial: 18000,
+            areaConstruida: 120,
+            tipoConstrucao: "Betão Armado",
+            morada: "Cidade Baixa, Avenida Samora Machel nº 12"
+        },
+        {
+            id: 3,
+            nome: "Terreno - Marringanha",
+            valor: 200000,
+            imposto: "IPrA",
+            status: "Pago",
+            valorPatrimonial: 6000,
+            areaConstruida: 0,
+            tipoConstrucao: "Terreno não edificado",
+            morada: "Bairro Marringanha, Rua 5 de Fevereiro"
+        },
+        {
+            id: 4,
+            nome: "Terreno - Manhaua",
+            valor: 200000,
+            imposto: "IPrA",
+            status: "Pendente",
+            valorPatrimonial: 6000,
+            areaConstruida: 0,
+            tipoConstrucao: "Terreno não edificado",
+            morada: "Bairro Expansao, Rua nr 5"
+        },
+        {
+            id: 5,
+            nome: "Toyota Corolla",
+            valor: 1500,
+            imposto: "IAV",
+            status: "Pendente",
+            tipoVeiculo: "Ligeiro de Passageiros",
+            cilindrada: 1800,
+            marcaModelo: "Toyota Corolla",
+            matricula: "ABC-123-MZ",
+            anoFabrico: 2018
+        },
+        {
+            id: 6,
+            nome: "Toyota Hillux",
+            valor: 2500,
+            imposto: "IAV",
+            status: "Pendente",
+            tipoVeiculo: "Ligeiro de Passageiros",
+            cilindrada: 1800,
+            marcaModelo: "Toyota Hillux",
+            matricula: "AHC-123-MP",
+            anoFabrico: 2022
+        },
+        {
+            id: 7,
+            nome: "Motociclo Honda",
+            valor: 1200,
+            imposto: "IAV",
+            status: "Pago",
+            tipoVeiculo: "Motociclo",
+            cilindrada: 125,
+            marcaModelo: "Honda CG 125",
+            matricula: "XYZ-987-CMCP",
+            anoFabrico: 2020
+        },
+        {
+            id: 8,
+            nome: "Motociclo Lifo",
+            valor: 200,
+            imposto: "IAV",
+            status: "Pendente",
+            tipoVeiculo: "Motociclo",
+            cilindrada: 125,
+            marcaModelo: "Lifo C3 80",
+            matricula: "MPQ-987-CMCP",
+            anoFabrico: 2023
+        },
+        {
+            id: 9,
+            nome: "Imposto Pessoal Autárquico",
+            valor: 160,
+            imposto: "IPA",
+            status: "Pago",
+            descricao: "Contribuição anual de todos os cidadãos aptos para o trabalho, entre 18 aos 60 anos, residentes no município.",
+            periodo: "Janeiro - Dezembro"
+        },
+        {
+            id: 10,
+            nome: "Transmissão Terreno de Marringanha",
+            valor: 20000,
+            imposto: "SISA",
+            status: "Pendente",
+            descricao: "Compra e venda de terreno urbano localizado na zona de Marringanha",
+            periodo: "Abril 2025"
+        }
+    ];
+
+    let filtroAtual = 'Todos';
+
+    function mostrarPropriedades() {
+        const tipo = document.getElementById("tipoImpostoRecibo").value;
+        const area = document.getElementById("areaPropriedades");
+        const lista = document.getElementById("listaPropriedades");
+        lista.innerHTML = '';
+
+        if (!tipo) {
+            area.classList.add("hidden");
+            return;
+        }
+
+        filtroAtual = 'Todos';
+        atualizarBotoesFiltro();
+
+        aplicarFiltro('Todos');
+        area.classList.remove("hidden");
+    }
+
+    function aplicarFiltro(filtro) {
+        filtroAtual = filtro;
+        atualizarBotoesFiltro();
+        renderizarPropriedades();
+    }
+
+    function atualizarBotoesFiltro() {
+        const botoes = document.querySelectorAll('.filtro-btn');
+        botoes.forEach(btn => {
+            const texto = btn.textContent;
+            if ((filtroAtual === 'Todos' && texto === 'Todos') ||
+                (filtroAtual === 'Pago' && texto.includes('Pagos')) ||
+                (filtroAtual === 'Pendente' && texto.includes('Pendentes'))) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+
+    function renderizarPropriedades() {
+        const tipo = document.getElementById("tipoImpostoRecibo").value;
+        const lista = document.getElementById("listaPropriedades");
+        const contador = document.getElementById("contadorPropriedades");
+        lista.innerHTML = '';
+
+        if (!tipo) return;
+
+        let filtradas = propriedades.filter(p => p.imposto === tipo);
+
+        if (filtroAtual === 'Pago') {
+            filtradas = filtradas.filter(p => p.status === 'Pago');
+        } else if (filtroAtual === 'Pendente') {
+            filtradas = filtradas.filter(p => p.status === 'Pendente');
+        }
+
+        const total = filtradas.length;
+        const pagos = filtradas.filter(p => p.status === 'Pago').length;
+        const pendentes = filtradas.filter(p => p.status === 'Pendente').length;
+
+        contador.innerHTML = `
+            Total: ${total} propriedade(s) |
+            ✅ Pagos: ${pagos} |
+            ⏳ Pendentes: ${pendentes}
+        `;
+
+        if (filtradas.length === 0) {
+            lista.innerHTML = '<p style="text-align:center;color:#888;padding:40px;">Nenhuma propriedade encontrada para este imposto e filtro.</p>';
+        } else {
+            filtradas.forEach(p => {
+                const card = document.createElement("div");
+                card.className = "propriedade-card";
+                const corStatus = p.status === "Pago" ? "#27ae60" : "#e74c3c";
+
+                let botaoHTML = '';
+                if (p.status === "Pago") {
+                    botaoHTML = `<button class="btn-recibo" onclick="gerarRecibo(${p.id})">📄 Gerar Recibo</button>`;
+                } else {
+                    botaoHTML = `<button class="btn-pagar" onclick="pagarImposto(${p.id})">💳 Pagar Agora</button>`;
+                }
+
+                let detalhesExtras = "";
+
+                if (p.imposto === "IAV") {
+                    detalhesExtras = `
+                     <strong>Tipo de Veículo:</strong> ${p.tipoVeiculo}<br>
+                     <strong>Cilindrada:</strong> ${p.cilindrada} cm³<br>
+                     <strong>Marca/Modelo:</strong> ${p.marcaModelo}<br>
+                     <strong>Matrícula:</strong> ${p.matricula}<br>
+                     <strong>Ano de Fabrico:</strong> ${p.anoFabrico}<br>
+                `;
+                } else if (p.imposto === "IPrA") {
+                    detalhesExtras = `
+                     <strong>Valor Patrimonial:</strong> ${p.valorPatrimonial.toLocaleString('pt-MZ')} MT<br>
+                     <strong>Área Construída:</strong> ${p.areaConstruida} m²<br>
+                     <strong>Tipo de Construção:</strong> ${p.tipoConstrucao}<br>
+                     <strong>Morada:</strong> ${p.morada}<br>
+                `;
+                } else if (p.imposto === "SISA" || p.imposto === "IPA") {
+                    detalhesExtras = `
+                     <strong>Descrição:</strong> ${p.descricao}<br>
+                     <strong>Período:</strong> ${p.periodo}<br>
+                `;
+                }
+
+                card.innerHTML = `
+                <div class="propriedade-info">
+                    <strong>${p.nome}</strong><br>
+                    <strong>Valor:</strong> ${p.valor.toLocaleString('pt-MZ')} MT<br>
+                    <strong>Imposto:</strong> ${p.imposto}<br>
+                    <strong>Estado:</strong> <span style="color:${corStatus}; font-weight:bold;">${p.status}</span><br>
+                    <div class="detalhes">${detalhesExtras}</div>
+                </div>
+                ${botaoHTML}
+            `;
+                lista.appendChild(card);
+            });
+        }
+    }
+
+    function pagarImposto(id) {
+        const p = propriedades.find(p => p.id === id);
+        if (!p) return;
+
+        const confirmar = confirm(`Confirmas o pagamento do imposto de "${p.nome}" no valor de ${p.valor.toLocaleString('pt-MZ')} MT?`);
+        if (!confirmar) return;
+
+        p.status = "Pago";
+        renderizarPropriedades();
+        mostrarMensagem(`✅ Pagamento efetuado com sucesso para "${p.nome}".`);
+
+        setTimeout(() => {
+            gerarRecibo(id);
+        }, 1000);
+    }
+
+    function gerarRecibo(id) {
+        const p = propriedades.find(p => p.id === id);
+        if (!p) return;
+
+        const params = new URLSearchParams({
+            nomeContribuinte: p.nome,
+            tipoImposto: p.imposto,
+            valorTotal: p.valor,
+            status: p.status,
+            dataPagamento: new Date().toLocaleDateString('pt-MZ')
+        });
+
+        if (p.imposto === "IAV") {
+            params.append("tipoVeiculo", p.tipoVeiculo);
+            params.append("cilindrada", p.cilindrada);
+            params.append("marcaModelo", p.marcaModelo);
+            params.append("matricula", p.matricula);
+            params.append("anoFabrico", p.anoFabrico);
+        }
+        else if (p.imposto === "IPrA") {
+            params.append("valorPatrimonial", p.valorPatrimonial);
+            params.append("areaConstruida", p.areaConstruida);
+            params.append("tipoConstrucao", p.tipoConstrucao);
+            params.append("moradaImovel", p.morada);
+        }
+        else if (p.imposto === "SISA" || p.imposto === "IPA") {
+            params.append("descricaoServico", p.descricao);
+            params.append("periodoReferencia", p.periodo);
+        }
+
+        window.open(`/recibo?${params.toString()}`, '_blank');
+    }
+
+    function mostrarMensagem(texto) {
+        const msg = document.getElementById('mensagem');
+        msg.textContent = texto;
+        setTimeout(() => msg.textContent = '', 3000);
+    }
+</script>
+</body>
+</html>

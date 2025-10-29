@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Propriedades</title>
+
+    <link rel="stylesheet" href="/css/propriedades.css">
+</head>
+<body>
+
+    <h1>🏠 Gestão de Propriedades</h1>
+    <p style="text-align:center;">Aqui podes visualizar e eliminar propriedades registadas.</p>
+
+    <div id="listaPropriedades"></div>
+    <div id="mensagem" class="mensagem"></div>
+
+
+    <div class="botoes-links">
+        <a href="index" class="link-recibo">🧾 Gerar Recibo e Continuar</a>
+        <a href="login" class="link-login">❌ Cancelar</a>
+    </div>
+    <script>
+        let propriedades = [
+            {
+                id: 1,
+                nome: "Casa Principal - Bairro Central",
+                valor: 1000000,
+                imposto: "IPrA",
+                status: "Pago",
+                valorPatrimonial: 2500000,
+                areaConstruida: 180,
+                tipoConstrucao: "Alvenaria de Bloco e Cimento",
+                morada: "Bairro Cimento, Rua das Acácias nº 25"
+            },
+            {
+                id: 2,
+                nome: "Loja Comercial - Cidade Baixa",
+                valor: 500000,
+                imposto: "IPrA",
+                status: "Pendente",
+                valorPatrimonial: 1800000,
+                areaConstruida: 120,
+                tipoConstrucao: "Betão Armado",
+                morada: "Cidade Baixa, Avenida Samora Machel nº 12"
+            },
+            {
+                id: 3,
+                nome: "Terreno - Marringanha",
+                valor: 200000,
+                imposto: "IPrA",
+                status: "Pago",
+                valorPatrimonial: 600000,
+                areaConstruida: 0,
+                tipoConstrucao: "Terreno não edificado",
+                morada: "Bairro Marringanha, Rua 5 de Fevereiro"
+            },
+            {
+                id: 4,
+                nome: "Terreno - Manhaua",
+                valor: 200000,
+                imposto: "IPrA",
+                status: "Pendente",
+                valorPatrimonial: 600000,
+                areaConstruida: 0,
+                tipoConstrucao: "Terreno não edificado",
+                morada: "Bairro Expansao, Rua nr 5"
+            },
+            {
+                id: 5,
+                nome: "Toyota Corolla",
+                valor: 150000,
+                imposto: "IAV",
+                status: "Pendente",
+                tipoVeiculo: "Ligeiro de Passageiros",
+                cilindrada: 1800,
+                marcaModelo: "Toyota Corolla",
+                matricula: "ABC-123-MZ",
+                anoFabrico: 2018
+            },
+            {
+                id: 6,
+                nome: "Toyota Hillux",
+                valor: 250000,
+                imposto: "IAV",
+                status: "Pendente",
+                tipoVeiculo: "Ligeiro de Passageiros",
+                cilindrada: 1800,
+                marcaModelo: "Toyota Corolla",
+                matricula: "AHC-123-MP",
+                anoFabrico: 2022
+            },
+            {
+                id: 7,
+                nome: "Motociclo Honda",
+                valor: 120000,
+                imposto: "IAV",
+                status: "Pago",
+                tipoVeiculo: "Motociclo",
+                cilindrada: 125,
+                marcaModelo: "Honda CG 125",
+                matricula: "XYZ-987-CMCP",
+                anoFabrico: 2020
+            },
+            {
+                id: 8,
+                nome: "Motociclo Lifo",
+                valor: 20000,
+                imposto: "IAV",
+                status: "Pendente",
+                tipoVeiculo: "Motociclo",
+                cilindrada: 125,
+                marcaModelo: "Lifo C3 80",
+                matricula: "MPQ-987-CMCP",
+                anoFabrico: 2023
+            },
+            {
+                id: 9,
+                nome: "Imposto Pessoal Autárquico",
+                valor: 16000,
+                imposto: "IPA",
+                status: "Pago",
+                descricao: "Contribuição anual de todos os cidadãos aptos para o trabalho, entre 18 aos 60 anos, residentes no município.",
+                periodo: "Janeiro - Dezembro"
+            },
+            {
+                id: 10,
+                nome: "Transmissão Terreno de Marringanha",
+                valor: 2000000,
+                imposto: "SISA",
+                status: "Pendente",
+                descricao: "Compra e venda de terreno urbano localizado na zona de Marringanha",
+                periodo: "Abril 2025"
+            }
+        ];
+
+        function atualizarLista() {
+            const container = document.getElementById('listaPropriedades');
+            container.innerHTML = '';
+
+            if (propriedades.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#888;">Nenhuma propriedade registada.</p>';
+                return;
+            }
+
+            propriedades.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'propriedade-card';
+                card.innerHTML = `
+                    <div class="propriedade-info">
+                        <strong>${p.nome}</strong><br>
+                        Valor: ${p.valor.toLocaleString('pt-MZ')} MT<br>
+                        Imposto: ${p.imposto}<br>
+                        Estado: <strong>${p.status}</strong>
+                    </div>
+                    <button class="btn-eliminar" onclick="eliminarPropriedade(${p.id})">Eliminar</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function eliminarPropriedade(id) {
+            const propriedade = propriedades.find(p => p.id === id);
+            if (!propriedade) return;
+
+            const confirmar = confirm(`Tens a certeza que queres eliminar "${propriedade.nome}"?`);
+            if (confirmar) {
+                propriedades = propriedades.filter(p => p.id !== id);
+                atualizarLista();
+                mostrarMensagem(`✅ Propriedade "${propriedade.nome}" eliminada com sucesso.`);
+            }
+        }
+
+        function mostrarMensagem(texto) {
+            const msg = document.getElementById('mensagem');
+            msg.textContent = texto;
+            setTimeout(() => msg.textContent = '', 3000);
+        }
+
+        atualizarLista();
+    </script>
+</body>
+</html>

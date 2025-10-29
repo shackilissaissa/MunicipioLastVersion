@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Recibo Gerado</title>
+</head>
+<body>
+<h1>✅ Recibo Gerado com Sucesso!</h1>
+<p><strong>Contribuinte:</strong> <span th:text="${recibo.contribuente}"></span></p>
+<p><strong>Tipo de Imposto:</strong> <span th:text="${recibo.tipoImposto}"></span></p>
+<p><strong>Valor Pago:</strong> <span th:text="${recibo.valorPagamento}"></span> MT</p>
+<p><strong>Data de Pagamento:</strong> <span th:text="${recibo.dataPagamento}"></span></p>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Pesquisa de Veículos</title>
+    <link rel="stylesheet" href="/css/pesquisa.css">
+</head>
+<body>
+
+<h2>Pesquisa de Veículos</h2>
+
+<form action="/pesquisa" method="POST">
+    <div class="parteFormulario">
+        <label for="tipoImposto">Tipo de Imposto</label>
+        <select id="tipoImposto" name="tipoImposto" required onchange="atualizarRecibo()">
+            <option value="">-- Selecione --</option>
+            <option value="IAV">Imposto Autárquico de Veículos</option>
+            <option value="IPrA">Imposto Predial Autárquico</option>
+            <option value="IPA">Imposto Pessoal Autárquico</option>
+            <option value="SISA">Imposto sobre Transmissões</option>
+        </select>
+    </div>
+
+    <div id="camposVeiculo" class="hidden">
+        <label for="tipoVeiculo">Tipo de Veículo</label>
+        <select id="tipoVeiculo" name="tipoVeiculo" onchange="calcularImposto()">
+            <option value="">-- Selecione --</option>
+            <option value="motociclo">Motociclo</option>
+            <option value="ligeiro">Veículo Ligeiro</option>
+            <option value="pesado">Veículo Pesado</option>
+        </select>
+
+        <label for="cilindrada">Cilindrada (cm³)</label>
+        <input type="number" id="cilindrada" name="cilindrada" onchange="calcularImposto()">
+
+        <label for="marcaModelo">Marca e Modelo</label>
+        <input type="text" id="marcaModelo" name="marcaModelo">
+    </div>
+
+    <div id="camposPredial" class="hidden">
+        <label for="valorPatrimonial">Valor Patrimonial (MT)</label>
+        <input type="number" id="valorPatrimonial" name="valorPatrimonial" onchange="calcularImposto()">
+
+        <label for="areaConstruida">Área Construída (m²)</label>
+        <input type="number" id="areaConstruida" name="areaConstruida">
+    </div>
+
+    <div class="parteFormulario">
+        <label for="nomeContribuinte">Nome do Contribuinte</label>
+        <input type="text" id="nomeContribuinte" name="nomeContribuinte" required onchange="atualizarRecibo()">
+
+        <label for="nuit">NUIT</label>
+        <input type="text" id="nuit" name="nuit" required onchange="atualizarRecibo()">
+
+        <label for="endereco">Endereço</label>
+        <input type="text" id="endereco" name="endereco" onchange="atualizarRecibo()">
+    </div>
+
+    <div class="aviso">
+        💡 Preencha os dados acima para gerar o recibo de pagamento
+    </div>
+
+    <button type="button" onclick="gerarRecibo()" class="no-print">
+        🧾 Gerar Recibo de Pagamento
+    </button>
+</form>
+</div>
+</div>
+
+<div class="recibo-section">
+    <div class="card">
+        <h2>📄 Recibo de Pagamento</h2>
+
+        <div id="reciboContainer" class="hidden">
+            <div class="recibo">
+                <div class="watermark">PAGO</div>
+
+                <div class="recibo-header">
+                    <h2>REPÚBLICA DE MOÇAMBIQUE</h2>
+                    <h3>RECIBO DE PAGAMENTO DE IMPOSTO</h3>
+                    <p><strong>Direcção Nacional de Impostos</strong></p>
+                </div>
+
+                <div class="recibo-info">
+                    <div class="recibo-line">
+                        <span><strong>Nº do Recibo:</strong></span>
+                        <span id="numeroRecibo">REC-2024-001234</span>
+                    </div>
+                    <div class="recibo-line">
+                        <span><strong>Data:</strong></span>
+                        <span id="dataRecibo">20/01/2024</span>
+                    </div>
+                    <div class="recibo-line">
+                        <span><strong>Tipo de Imposto:</strong></span>
+                        <span id="tipoImpostoRecibo">-</span>
+                    </div>
+                    <div class="recibo-line">
+                        <span><strong>Contribuinte:</strong></span>
+                        <span id="nomeContribuinteRecibo">-</span>
+                    </div>
+                    <div class="recibo-line">
+                        <span><strong>NUIT:</strong></span>
+                        <span id="nuitRecibo">-</span>
+                    </div>
+                    <div class="recibo-line">
+                        <span><strong>Endereço:</strong></span>
+                        <span id="enderecoRecibo">-</span>
+                    </div>
+
+                    <div id="detalhesEspecificos">
+                        <!-- Detalhes específicos do imposto -->
+                    </div>
+
+                    <div class="recibo-line recibo-total">
+                        <span><strong>VALOR PAGO:</strong></span>
+                        <span id="valorPago">0,00 MT</span>
+                    </div>
+                </div>
+
+                <div class="selo">
+                    <strong>*** PAGAMENTO REALIZADO COM SUCESSO ***</strong>
+                </div>
+
+                <div class="assinatura">
+                    <p>_________________________________</p>
+                    <p><strong>Autoridade Tributária</strong></p>
+                    <p>Direcção Nacional de Impostos</p>
+                </div>
+
+                <div class="aviso no-print">
+                    💡 Este recibo é válido como comprovativo de pagamento
+                </div>
+
+                <button onclick="window.print()" class="btn-imprimir no-print">
+                    🖨️ Imprimir Recibo
+                </button>
+            </div>
+        </div>
+
+        <div id="reciboVazio" class="aviso">
+            Preencha o formulário ao lado e clique em "Gerar Recibo" para visualizar o comprovativo de pagamento.
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+    // Função para mostrar campos específicos baseados no tipo de imposto
+    function atualizarRecibo() {
+        const tipoImposto = document.getElementById('tipoImposto').value;
+        const camposVeiculo = document.getElementById('camposVeiculo');
+        const camposPredial = document.getElementById('camposPredial');
+
+        // Esconder todos os campos primeiro
+        camposVeiculo.classList.add('hidden');
+        camposPredial.classList.add('hidden');
+
+        // Mostrar campos relevantes
+        if (tipoImposto === 'IAV') {
+            camposVeiculo.classList.remove('hidden');
+        } else if (tipoImposto === 'IPrA') {
+            camposPredial.classList.remove('hidden');
+        }
+    }
+
+    function calcularImposto() {
+        const tipoImposto = document.getElementById('tipoImposto').value;
+        let valor = 0;
+
+        if (tipoImposto === 'IAV') {
+            const tipoVeiculo = document.getElementById('tipoVeiculo').value;
+            const cilindrada = parseInt(document.getElementById('cilindrada').value) || 0;
+
+            switch(tipoVeiculo) {
+                case 'motociclo':
+                    if (cilindrada <= 125) valor = 500;
+                    else if (cilindrada <= 250) valor = 1000;
+                    else valor = 1500;
+                    break;
+                case 'ligeiro':
+                    if (cilindrada <= 1000) valor = 2500;
+                    else if (cilindrada <= 1500) valor = 3500;
+                    else if (cilindrada <= 2000) valor = 4500;
+                    else valor = 6000;
+                    break;
+                case 'pesado':
+                    valor = 10000;
+                    break;
+            }
+        } else if (tipoImposto === 'IPrA') {
+            const valorPatrimonial = parseInt(document.getElementById('valorPatrimonial').value) || 0;
+            valor = Math.max(500, valorPatrimonial * 0.001); // 0.1% do valor patrimonial, mínimo 500 MT
+        } else if (tipoImposto === 'IPA') {
+            valor = 1500;
+        } else if (tipoImposto === 'SISA') {
+            valor = 2000;
+        }
+
+        return valor;
+    }
+
+    // Função principal para gerar o recibo
+    function gerarRecibo() {
+        const tipoImposto = document.getElementById('tipoImposto').value;
+        const nomeContribuinte = document.getElementById('nomeContribuinte').value;
+        const nuit = document.getElementById('nuit').value;
+        const endereco = document.getElementById('endereco').value;
+
+        // Validar campos obrigatórios
+        if (!tipoImposto || !nomeContribuinte || !nuit) {
+            alert('Por favor, preencha todos os campos obrigatórios!');
+            return;
+        }
+
+        // Calcular valor
+        const valor = calcularImposto();
+
+        // Atualizar dados do recibo
+        document.getElementById('tipoImpostoRecibo').textContent = document.getElementById('tipoImposto').options[document.getElementById('tipoImposto').selectedIndex].text;
+        document.getElementById('nomeContribuinteRecibo').textContent = nomeContribuinte;
+        document.getElementById('nuitRecibo').textContent = nuit;
+        document.getElementById('enderecoRecibo').textContent = endereco || 'Não informado';
+        document.getElementById('valorPago').textContent = valor.toLocaleString('pt-MZ') + ' MT';
+
+        // Gerar número de recibo único
+        const numeroRecibo = 'REC-' + new Date().getFullYear() + '-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        document.getElementById('numeroRecibo').textContent = numeroRecibo;
+
+        // Data atual
+        const dataAtual = new Date().toLocaleDateString('pt-MZ');
+        document.getElementById('dataRecibo').textContent = dataAtual;
+
+        // Detalhes específicos
+        const detalhesDiv = document.getElementById('detalhesEspecificos');
+        detalhesDiv.innerHTML = '';
+
+        if (tipoImposto === 'IAV') {
+            const tipoVeiculo = document.getElementById('tipoVeiculo').value;
+            const cilindrada = document.getElementById('cilindrada').value;
+            const marcaModelo = document.getElementById('marcaModelo').value;
+
+            detalhesDiv.innerHTML = `
+                    <div class="recibo-line">
+                        <span><strong>Tipo de Veículo:</strong></span>
+                        <span>${document.getElementById('tipoVeiculo').options[document.getElementById('tipoVeiculo').selectedIndex]?.text || '-'}</span>
+                    </div>
+                    <div class="recibo-line">
+                        <span><strong>Cilindrada:</strong></span>
+                        <span>${cilindrada || '-'} cm³</span>
+                    </div>
+                    <div class="recibo-line">
+                        <span><strong>Marca/Modelo:</strong></span>
+                        <span>${marcaModelo || '-'}</span>
+                    </div>
+                `;
+        } else if (tipoImposto === 'IPrA') {
+            const valorPatrimonial = document.getElementById('valorPatrimonial').value;
+            const areaConstruida = document.getElementById('areaConstruida').value;
+
+            detalhesDiv.innerHTML = `
+                    <div class="recibo-line">
+                        <span><strong>Valor Patrimonial:</strong></span>
+                        <span>${valorPatrimonial ? parseInt(valorPatrimonial).toLocaleString('pt-MZ') + ' MT' : '-'}</span>
+                    </div>
+                    <div class="recibo-line">
+                        <span><strong>Área Construída:</strong></span>
+                        <span>${areaConstruida || '-'} m²</span>
+                    </div>
+                `;
+        }
+
+        // Mostrar recibo
+        document.getElementById('reciboContainer').classList.remove('hidden');
+        document.getElementById('reciboVazio').classList.add('hidden');
+    }
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', function() {
+        atualizarRecibo();
+    });
+</script>
+</body>
+</html>

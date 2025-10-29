@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmação de Pagamento - Sistema de Impostos</title>
+    <link rel="stylesheet" href="/css/recibo.css">
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <h1>✅ Confirmação de Pagamento</h1>
+        <p>Revise os dados abaixo antes de confirmar o pagamento</p>
+    </div>
+
+    <div class="progress-bar">
+        <div class="step completed">
+            <div class="step-number">1</div>
+            <div class="step-text">Contribuir</div>
+        </div>
+        <div class="step active">
+            <div class="step-number">2</div>
+            <div class="step-text">Desenvolvimento</div>
+        </div>
+    </div>
+
+    <div class="aviso">
+        🔍 <strong>Verifique atentamente</strong> todas as informações abaixo.
+        Após a confirmação, o pagamento será processado e não poderá ser revertido.
+    </div>
+
+    <div class="recibo">
+        <div class="watermark">RECIBO</div>
+
+        <div class="recibo-header">
+            <img src="/imagens/logo.png" alt="">
+            <h1>Conselho Municipal da Cidade de Pemba</h1>
+            <p><em>Comprovativo de Pagamento</em></p>
+        </div>
+
+        <div class="recibo-info">
+            <div class="recibo-line">
+                <span><strong>Nº do Recibo:</strong></span>
+                <span id="numeroRecibo">CARREGANDO...</span>
+            </div>
+            <div class="recibo-line">
+                <span><strong>Data e Hora:</strong></span>
+                <span id="dataHoraRecibo">CARREGANDO...</span>
+            </div>
+            <div class="recibo-line">
+                <span><strong>Contribuinte:</strong></span>
+                <span id="nomeContribuinteRecibo">-</span>
+            </div>
+            <div class="recibo-line">
+                <span><strong>NUIT:</strong></span>
+                <span id="nuitRecibo">-</span>
+            </div>
+            <div class="recibo-line">
+                <span><strong>Tipo de Imposto:</strong></span>
+                <span id="tipoImpostoRecibo">-</span>
+            </div>
+            <div class="recibo-line">
+                <span><strong>Propriedade:</strong></span>
+                <span id="propriedadeRecibo">-</span>
+            </div>
+            <div class="recibo-line">
+                <span><strong>Proprietário:</strong></span>
+                <span id="usuarioRecibo">-</span>
+            </div>
+            <div class="recibo-line">
+                <span><strong>Endereço:</strong></span>
+                <span id="enderecoRecibo">-</span>
+            </div>
+            <div class="recibo-line">
+                <span><strong>Telefone:</strong></span>
+                <span id="telefoneRecibo">-</span>
+            </div>
+
+            <div id="detalhesEspecificos"></div>
+
+            <div class="valorTotalRecibo">
+                <span><strong>VALOR TOTAL A PAGAR:</strong></span>
+                <span id="valorTotalRecibo">0,00 MT</span>
+            </div>
+        </div>
+
+        <div class="selo">
+            <strong>*** AGUARDANDO CONFIRMAÇÃO DE PAGAMENTO ***</strong>
+        </div>
+
+        <div class="assinatura">
+            <p>_________________________________</p>
+            <p><strong>Município de Pemba</strong></p>
+            <p style="margin-top: 10px; font-size: 12px; color: #7f8c8d;">
+                Este documento é válido como comprovativo de pagamento após confirmação.
+            </p>
+        </div>
+    </div>
+
+    <div class="sms">
+        <h3>Notificação por SMS</h3>
+        <p>Receba uma confirmação do pagamento diretamente no seu celular:</p>
+
+        <div class="form-group">
+            <label for="telefoneSMS">Número de Celular:</label>
+            <input type="tel" id="telefoneSMS" placeholder="Ex: +258841234567" pattern="\+258[0-9]{9}">
+            <div class="sms-info">
+                📝 Formato: +258 seguido de 9 dígitos (ex: +258841234567)
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <input type="checkbox" id="confirmarSMS" checked>
+                Receber confirmação por SMS após o pagamento
+            </label>
+        </div>
+    </div>
+
+    <div class="destaque">
+        ⚠️ <strong>Importante:</strong> Após a confirmação, sugerimos que guarde o número do recibo para referência futura.
+    </div>
+
+    <div class="botoes no-print">
+        <button class="btn-voltar" onclick="voltarParaEdicao()">↩️ Voltar e Corrigir</button>
+        <button class="btn-imprimir" onclick="imprimirApenasRecibo()">🖨️ Imprimir Recibo</button>
+        <button class="btn-confirmar" onclick="confirmarPagamento()">✅ Confirmar Pagamento</button>
+    </div>
+
+    <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>Processando pagamento...</p>
+        <p style="font-size: 14px; color: #7f8c8d;">Por favor, aguarde</p>
+    </div>
+
+    <div id="sucesso" class="aviso hidden" style="background: #d4edda; border-color: #c3e6cb; color: #155724;">
+        <h3>✅ Pagamento Confirmado com Sucesso!</h3>
+        <p>O seu pagamento foi processado com sucesso. Guarde o número do recibo para referência futura.</p>
+        <p><strong>Nº do Recibo: <span id="numeroReciboSucesso"></span></strong></p>
+        <button class="btn-imprimir" onclick="imprimirApenasRecibo()">🖨️ Imprimir Recibo</button>
+    </div>
+
+    <div id="smsStatus" class="sms-success hidden">
+        <h4>SMS Enviado com Sucesso!</h4>
+        <p>Uma confirmação foi enviada para o seu celular.</p>
+    </div>
+</div>
+
+<script>
+    function obterParametrosURL() {
+        const params = new URLSearchParams(window.location.search);
+        return {
+            tipoImposto: (params.get('tipoImposto') || 'Não informado').toUpperCase(),
+            valorTotal: params.get('valorTotal') || '0',
+            detalhesCalculo: params.get('detalhesCalculo') || '',
+            tipoVeiculo: params.get('tipoVeiculo'),
+            cilindrada: params.get('cilindrada'),
+            marcaModelo: params.get('marcaModelo'),
+            matricula: params.get('matricula'),
+            anoFabrico: params.get('anoFabrico'),
+            valorPatrimonial: params.get('valorPatrimonial'),
+            areaConstruida: params.get('areaConstruida'),
+            tipoConstrucao: params.get('tipoConstrucao'),
+            moradaImovel: params.get('moradaImovel'),
+            descricaoServico: params.get('descricaoServico'),
+            periodoReferencia: params.get('periodoReferencia')
+        };
+    }
+
+    function determinarPropriedade(dados) {
+        // Determinar o tipo de propriedade baseado no tipo de imposto e dados específicos
+        switch(dados.tipoImposto) {
+            case 'IAV':
+                // Para veículos, usar o tipo de veículo
+                return dados.tipoVeiculo || 'Veículo';
+            case 'IPRA':
+                // Para propriedades, usar o tipo de construção
+                return dados.tipoConstrucao || 'Propriedade';
+            case 'IPA':
+                return 'Serviço Pessoal';
+            case 'SISA':
+                return 'Transmissão de Propriedade';
+            case 'IRPS':
+                return 'Rendimento';
+            default:
+                return 'Propriedade/ Serviço';
+        }
+    }
+
+    const utilizador = JSON.parse(localStorage.getItem("usuarioLogado"));
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        if (!utilizador) {
+            alert("⚠️ Acesso negado! Faça login primeiro.");
+            window.location.href = "/login";
+            return;
+        }
+
+        try {
+            const resp = await fetch(`/usuarios/${utilizador.id}`);
+            if (!resp.ok) throw new Error("Falha ao buscar dados do utilizador");
+            const userDB = await resp.json();
+
+            preencherRecibo(userDB);
+
+        } catch (erro) {
+            console.error("Erro ao carregar utilizador:", erro);
+            alert("⚠️ Erro ao carregar dados do utilizador.");
+        }
+    });
+
+    function preencherRecibo(user) {
+        const dados = obterParametrosURL();
+
+        const numeroRecibo = 'REC-' + new Date().getFullYear() + '-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        const agora = new Date();
+        const dataHora = agora.toLocaleString('pt-MZ', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        // Determinar o tipo de propriedade
+        const tipoPropriedade = determinarPropriedade(dados);
+
+        // Preencher dados básicos do recibo
+        document.getElementById('numeroRecibo').textContent = numeroRecibo;
+        document.getElementById('dataHoraRecibo').textContent = dataHora;
+        document.getElementById('nomeContribuinteRecibo').textContent = user.nome || '-';
+        document.getElementById('nuitRecibo').textContent = user.nuit || '-';
+        document.getElementById('enderecoRecibo').textContent = user.bairro || '-';
+        document.getElementById('telefoneRecibo').textContent = user.telefone || '-';
+        document.getElementById('usuarioRecibo').textContent = user.nome || '-';
+        document.getElementById('valorTotalRecibo').textContent = parseInt(dados.valorTotal).toLocaleString('pt-MZ') + ' MT';
+        document.getElementById('propriedadeRecibo').textContent = tipoPropriedade;
+
+        if (user.telefone) {
+            document.getElementById('telefoneSMS').value = user.telefone;
+        }
+
+        const tiposImposto = {
+            'IAV': 'Imposto Autárquico de Veículos (IAV)',
+            'IPRA': 'Imposto Predial Autárquico (IPrA)',
+            'IPA': 'Imposto Pessoal Autárquico (IPA)',
+            'SISA': 'Imposto sobre Transmissões (SISA)',
+            'IRPS': 'Imposto sobre Rendimentos (IRPS)'
+        };
+
+        document.getElementById('tipoImpostoRecibo').textContent =
+            tiposImposto[dados.tipoImposto] || dados.tipoImposto;
+
+        const detalhesDiv = document.getElementById('detalhesEspecificos');
+        detalhesDiv.innerHTML = '';
+
+        if (dados.tipoImposto === 'IAV') {
+            detalhesDiv.innerHTML = `
+                <div class="recibo-line"><strong>Tipo de Veículo:</strong> ${dados.tipoVeiculo || '-'}</div>
+                <div class="recibo-line"><strong>Cilindrada:</strong> ${dados.cilindrada || '-'} cm³</div>
+                <div class="recibo-line"><strong>Marca/Modelo:</strong> ${dados.marcaModelo || '-'}</div>
+                <div class="recibo-line"><strong>Matrícula:</strong> ${dados.matricula || '-'}</div>
+                <div class="recibo-line"><strong>Ano de Fabrico:</strong> ${dados.anoFabrico || '-'}</div>
+            `;
+        } else if (dados.tipoImposto === 'IPRA') {
+            detalhesDiv.innerHTML = `
+                <div class="recibo-line"><strong>Valor Patrimonial:</strong> ${parseInt(dados.valorPatrimonial || 0).toLocaleString('pt-MZ')} MT</div>
+                <div class="recibo-line"><strong>Área Construída:</strong> ${dados.areaConstruida || '-'} m²</div>
+                <div class="recibo-line"><strong>Tipo de Construção:</strong> ${dados.tipoConstrucao || '-'}</div>
+                <div class="recibo-line"><strong>Morada do Imóvel:</strong> ${dados.moradaImovel || '-'}</div>
+            `;
+        } else {
+            detalhesDiv.innerHTML = `
+                <div class="recibo-line"><strong>Descrição:</strong> ${dados.descricaoServico || '-'}</div>
+                <div class="recibo-line"><strong>Período:</strong> ${dados.periodoReferencia || '-'}</div>
+            `;
+        }
+    }
+
+    function voltarParaEdicao() {
+        window.history.back();
+    }
+
+    function imprimirApenasRecibo() {
+        window.print();
+    }
+
+    async function confirmarPagamento() {
+        const loading = document.getElementById('loading');
+        const botoes = document.querySelector('.botoes');
+        const sucesso = document.getElementById('sucesso');
+        const selo = document.querySelector('.selo');
+        const numeroRecibo = document.getElementById('numeroRecibo').textContent;
+        const telefoneSMS = document.getElementById('telefoneSMS').value;
+        const enviarSMS = document.getElementById('confirmarSMS').checked;
+
+        loading.classList.remove('hidden');
+        botoes.classList.add('hidden');
+
+        await new Promise(resolve => setTimeout(resolve, 2000));
+
+        if (enviarSMS && telefoneSMS) {
+            console.log(`📩 Enviando SMS simulado para ${telefoneSMS}...`);
+            document.getElementById('smsStatus').classList.remove('hidden');
+        }
+
+        loading.classList.add('hidden');
+        sucesso.classList.remove('hidden');
+        document.getElementById('numeroReciboSucesso').textContent = numeroRecibo;
+
+        selo.innerHTML = '<strong>*** PAGAMENTO CONFIRMADO E PROCESSADO ***</strong>';
+        selo.style.background = '#d4edda';
+        selo.style.borderColor = '#c3e6cb';
+        selo.style.color = '#155724';
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificação de Status de Pagamento - Sistema de Impostos</title>
+
+    <link rel="stylesheet" a href="/css/status.css">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🔍 Verificação de Status de Pagamento</h1>
+        <p>Verifique se o seu imposto está pago, pendente ou com dívida</p>
+    </div>
+
+    <div class="aviso">
+        💡 <strong>Como funciona:</strong> Selecione o tipo de imposto, preencha os dados específicos e verifique o status.
+    </div>
+
+    <div class="form-section">
+        <h3>📋 Selecione o Tipo de Imposto</h3>
+
+        <label for="tipoImpostoConsulta">Tipo de Imposto *</label>
+        <select id="tipoImpostoConsulta" name="tipoImpostoConsulta" onchange="mostrarCamposImposto()">
+            <option value="">-- Selecione o tipo de imposto --</option>
+            <option value="IAV">Imposto Autárquico de Veículos (IAV)</option>
+            <option value="IPrA">Imposto Predial Autárquico (IPrA)</option>
+            <option value="IPA"> Imposto Pessoal Autárquico (IPA)</option>
+            <option value="SISA">Imposto sobre Transmissões (SISA)</option>
+        </select>
+
+        <div id="camposDinamicos" class="hidden campos-dinamicos">
+        </div>
+
+        <button onclick="consultarStatus()" id="btnConsultar" class="hidden">
+            🔍 Verificar Status
+        </button>
+
+    </div>
+
+    <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>Consultando status do pagamento...</p>
+        <p style="font-size: 14px; color: #7f8c8d;">Por favor, aguarde</p>
+    </div>
+
+    <div id="resultadoConsulta" class="hidden">
+    </div>
+
+    <div class="botoes">
+        <button class="btn-secundario" onclick="limparConsulta()">
+            🗑️ Nova Consulta
+        </button>
+
+        <div class="botoes-links">
+            <a href="index" class="link-recibo">🧾 Gerar Recibo e Continuar</a>
+            <a href="propriedades" class="link-propriedades">❌ Eliminar Propriedade</a>
+        </div>
+        <a href="login" class="link-login">Cancelar</a>
+    </div>
+</div>
+
+<script>
+    const dadosPagamentos = {
+        'AB-123-CD': { status: 'pago', valor: 1500, dataPagamento: '2024-01-15', multa: 0 },
+        'XYZ-987-CMCP': { status: 'pendente', valor: 1500, dataVencimento: '2024-12-31', multa: 0 },
+        'MPQ-987-CMCP': { status: 'multa', valor: 1500, dataVencimento: '2023-12-31', multa: 500 },
+
+        'ED-1': { status: 'pago', valor: 2500, dataPagamento: '2024-02-20', multa: 0 },
+        'ED-2': { status: 'pendente', valor: 2500, dataVencimento: '2024-12-31', multa: 0 },
+        'ED-3': { status: 'multa', valor: 2500, dataVencimento: '2023-12-31', multa: 750 },
+
+        '123456789': { status: 'pago', valor: 800, dataPagamento: '2024-03-10', multa: 0 },
+        '987654321': { status: 'multa', valor: 750, dataVencimento: '2023-12-31', multa: 150 },
+
+        'SISA-2024-001': { status: 'pago', valor: 5000, dataPagamento: '2024-01-30', multa: 0 },
+        'SISA-2024-002': { status: 'pendente', valor: 4500, dataVencimento: '2024-06-30', multa: 0 }
+    };
+
+    function mostrarCamposImposto() {
+        const impostoSelecionado = document.getElementById('tipoImpostoConsulta').value;
+        const container = document.getElementById('camposDinamicos');
+        const btnConsultar = document.getElementById('btnConsultar');
+
+        container.innerHTML = '';
+
+        switch(impostoSelecionado) {
+            case 'IPA':
+                container.innerHTML = `
+                        <div class="tipo-imposto-descricao">
+                            <strong>👤 Imposto Pessoal Autárquico</strong><br>
+                            Para pessoas singulares com atividade económica
+                        </div>
+                        
+                        <label for="nuitContribuinte">NUIT do Contribuinte *</label>
+                        <input type="text" id="nuitContribuinte" name="nuitContribuinte" 
+                               pattern="[0-9]{9}" title="Digite 9 dígitos do NUIT"
+                               placeholder="Ex: 123456789">
+
+                        <label for="anoReferencia">Ano de Referência *</label>
+                        <select id="anoReferencia" name="anoReferencia">
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                        </select>
+                    `;
+                break;
+
+            case 'IPrA':
+                container.innerHTML = `
+                        <div class="tipo-imposto-descricao">
+                            <strong>🏠 Imposto Predial Autárquico</strong><br>
+                            Para propriedade de imóveis urbanos
+                        </div>
+                        
+                        <label for="numeroEdificio">Número do Edifício *</label>
+                        <input type="text" id="numeroEdificio" name="numeroEdificio" 
+                               placeholder="Ex: ED-1001">
+
+                        <label for="anoReferencia">Ano de Referência *</label>
+                        <select id="anoReferencia" name="anoReferencia">
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                        </select>
+                    `;
+                break;
+
+            case 'IAV':
+                container.innerHTML = `
+                        <div class="tipo-imposto-descricao">
+                            <strong>Imposto Autárquico de Veículos</strong><br>
+                            Para propriedade e uso de veículos automóveis
+                        </div>
+                        
+                        <label for="matriculaVeiculo">Matrícula do Veículo *</label>
+                        <input type="text" id="matriculaVeiculo" name="matriculaVeiculo" 
+                               placeholder="Ex: AB-123-CD">
+
+                        <label for="nrLivrete">Número do Livrete *</label>
+                        <input type="text" id="nrLivrete" name="nrLivrete" 
+                               placeholder="Número do livrete do veículo">
+
+                        <label for="anoReferencia">Ano de Referência *</label>
+                        <select id="anoReferencia" name="anoReferencia">
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                        </select>
+                    `;
+                break;
+
+            case 'SISA':
+                container.innerHTML = `
+                        <div class="tipo-imposto-descricao">
+                            <strong>🏘️ Imposto sobre Transmissões</strong><br>
+                            Para transmissão de propriedade de bens imóveis
+                        </div>
+                        
+                        <label for="numeroReciboSISA">Número do Recibo SISA *</label>
+                        <input type="text" id="numeroReciboSISA" name="numeroReciboSISA" 
+                               placeholder="Ex: SISA-2024-001">
+
+                        <label for="anoReferencia">Ano de Referência *</label>
+                        <select id="anoReferencia" name="anoReferencia">
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                        </select>
+                    `;
+                break;
+
+            default:
+                container.classList.add('hidden');
+                btnConsultar.classList.add('hidden');
+                return;
+        }
+
+        container.classList.remove('hidden');
+        btnConsultar.classList.remove('hidden');
+    }
+
+    function consultarStatus() {
+        const tipoImposto = document.getElementById('tipoImpostoConsulta').value;
+
+        let identificador, ano;
+
+        switch(tipoImposto) {
+            case 'IPA':
+                identificador = document.getElementById('nuitContribuinte').value;
+                ano = document.getElementById('anoReferencia').value;
+                break;
+            case 'IPrA':
+                identificador = document.getElementById('numeroEdificio').value;
+                ano = document.getElementById('anoReferencia').value;
+                break;
+            case 'IAV':
+                identificador = document.getElementById('matriculaVeiculo').value;
+                ano = document.getElementById('anoReferencia').value;
+                break;
+            case 'SISA':
+                identificador = document.getElementById('numeroReciboSISA').value;
+                ano = document.getElementById('anoReferencia').value;
+                break;
+            default:
+                alert('Por favor, selecione um tipo de imposto válido!');
+                return;
+        }
+
+        if (!identificador) {
+            alert('Por favor, preencha todos os campos obrigatórios!');
+            return;
+        }
+
+        document.getElementById('loading').classList.remove('hidden');
+        document.getElementById('resultadoConsulta').classList.add('hidden');
+
+        setTimeout(() => {
+            document.getElementById('loading').classList.add('hidden');
+            exibirResultado(identificador, tipoImposto, ano);
+        }, 1500);
+    }
+
+    function exibirResultado(identificador, tipoImposto, ano) {
+        const resultadoDiv = document.getElementById('resultadoConsulta');
+        const pagamento = dadosPagamentos[identificador];
+
+        if (!pagamento) {
+            resultadoDiv.innerHTML = `
+                    <div class="resultado">
+                        <div class="status-header">
+                            <div class="status-icon">❓</div>
+                            <div class="status-title">Registro Não Encontrado</div>
+                        </div>
+                        <div class="status-line">
+                            <span><strong>Tipo de Imposto:</strong></span>
+                            <span>${formatarTipoImposto(tipoImposto)}</span>
+                        </div>
+                        <div class="status-line">
+                            <span><strong>Identificador:</strong></span>
+                            <span>${identificador}</span>
+                        </div>
+                        <div class="status-line">
+                            <span><strong>Ano:</strong></span>
+                            <span>${ano}</span>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px; color: #dc3545; font-weight: bold;">
+                            ⚠️ Nenhum registro encontrado para os dados informados.
+                        </div>
+                    </div>
+                `;
+        } else {
+            const statusInfo = obterInfoStatus(pagamento.status);
+
+            resultadoDiv.innerHTML = `
+                    <div class="resultado ${statusInfo.classe}">
+                        <div class="status-header">
+                            <div class="status-icon">${statusInfo.icone}</div>
+                            <div class="status-title">${statusInfo.titulo}</div>
+                            <div class="badge ${statusInfo.badge}">${statusInfo.textoBadge}</div>
+                        </div>
+                        
+                        <div class="status-line">
+                            <span><strong>Tipo de Imposto:</strong></span>
+                            <span>${formatarTipoImposto(tipoImposto)}</span>
+                        </div>
+                        <div class="status-line">
+                            <span><strong>Identificador:</strong></span>
+                            <span>${identificador}</span>
+                        </div>
+                        <div class="status-line">
+                            <span><strong>Ano de Referência:</strong></span>
+                            <span>${ano}</span>
+                        </div>
+                        
+                        ${pagamento.status === 'pago' ? `
+                        <div class="status-line">
+                            <span><strong>Data do Pagamento:</strong></span>
+                            <span>${formatarData(pagamento.dataPagamento)}</span>
+                        </div>
+                        ` : ''}
+                        
+                        ${pagamento.status !== 'pago' ? `
+                        <div class="status-line">
+                            <span><strong>Data de Vencimento:</strong></span>
+                            <span>${formatarData(pagamento.dataVencimento)}</span>
+                        </div>
+                        ` : ''}
+                        
+                        <div class="status-line">
+                            <span><strong>Valor do Imposto:</strong></span>
+                            <span>${pagamento.valor.toLocaleString('pt-MZ')} MT</span>
+                        </div>
+                        
+                        ${pagamento.multa > 0 ? `
+                        <div class="status-line" style="color: #dc3545;">
+                            <span><strong>Multa por Atraso:</strong></span>
+                            <span>+${pagamento.multa.toLocaleString('pt-MZ')} MT</span>
+                        </div>
+                        ` : ''}
+                        
+                        <div class="status-total">
+                            <span><strong>VALOR TOTAL:</strong></span>
+                            <span>${(pagamento.valor + pagamento.multa).toLocaleString('pt-MZ')} MT</span>
+                        </div>
+                        
+                        ${pagamento.status !== 'pago' ? `
+                        <div style="text-align: center; margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px;">
+                            💡 <strong>Ação Necessária:</strong> ${statusInfo.mensagemAcao}
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+        }
+
+        resultadoDiv.classList.remove('hidden');
+    }
+
+    function obterInfoStatus(status) {
+        switch(status) {
+            case 'pago':
+                return {
+                    icone: '✅',
+                    titulo: 'IMPOSTO PAGO',
+                    textoBadge: 'PAGO',
+                    badge: 'badge-pago',
+                    classe: 'status-pago',
+                    mensagemAcao: ''
+                };
+            case 'pendente':
+                return {
+                    icone: '⏳',
+                    titulo: 'PAGAMENTO PENDENTE',
+                    textoBadge: 'PENDENTE',
+                    badge: 'badge-pendente',
+                    classe: 'status-pendente',
+                    mensagemAcao: 'Efetue o pagamento antes da data de vencimento para evitar multas.'
+                };
+            case 'multa':
+                return {
+                    icone: '⚠️',
+                    titulo: 'DÍVIDA COM MULTA',
+                    textoBadge: 'COM MULTA',
+                    badge: 'badge-multa',
+                    classe: 'status-multa',
+                    mensagemAcao: 'Pagamento em atraso. Efetue o pagamento incluindo a multa para regularizar sua situação.'
+                };
+            default:
+                return {
+                    icone: '❓',
+                    titulo: 'STATUS DESCONHECIDO',
+                    textoBadge: 'INDEFINIDO',
+                    badge: 'badge-pendente',
+                    classe: 'status-pendente',
+                    mensagemAcao: 'Entre em contato com a autoridade tributária.'
+                };
+        }
+    }
+
+    function formatarTipoImposto(tipo) {
+        const tipos = {
+            'IAV': 'Imposto Autárquico de Veículos (IAV)',
+            'IPrA': 'Imposto Predial Autárquico (IPrA)',
+            'IPA': 'Imposto Pessoal Autárquico (IPA)',
+            'SISA': 'Imposto sobre Transmissões (SISA)'
+        };
+        return tipos[tipo] || tipo;
+    }
+
+    function formatarData(dataString) {
+        const data = new Date(dataString);
+        return data.toLocaleDateString('pt-MZ');
+    }
+
+    function limparConsulta() {
+        document.getElementById('tipoImpostoConsulta').value = '';
+        document.getElementById('camposDinamicos').innerHTML = '';
+        document.getElementById('camposDinamicos').classList.add('hidden');
+        document.getElementById('btnConsultar').classList.add('hidden');
+        document.getElementById('resultadoConsulta').classList.add('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('tipoImpostoConsulta').focus();
+    });
+</script>
+</body>
+</html>
